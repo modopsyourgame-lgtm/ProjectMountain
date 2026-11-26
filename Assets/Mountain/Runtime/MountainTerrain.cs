@@ -15,9 +15,11 @@ namespace ProjectMountain
             public Mesh mesh;
             public MeshCollider collider;
             public MeshRenderer renderer;
+            public List<GroundKind> kinds;
         }
 
         private readonly Dictionary<Vector3Int, Chunk> chunks = new();
+        private readonly Dictionary<Collider, List<GroundKind>> triangleKinds = new();
         private SurfaceNets mesher;
         public MountainField Field { get; private set; }
         public GameBalance Balance => balance;
@@ -61,6 +63,15 @@ namespace ProjectMountain
 
         public bool Owns(Collider collider) => collider is MeshCollider && collider.transform.parent == transform;
 
+        public bool TryGetKind(RaycastHit hit, out GroundKind kind)
+        {
+            kind = default;
+            if (hit.collider == null || !triangleKinds.TryGetValue(hit.collider, out var kinds) ||
+                hit.triangleIndex < 0 || hit.triangleIndex >= kinds.Count) return false;
+            kind = kinds[hit.triangleIndex];
+            return true;
+        }
+
         public int MeshCount => chunks.Count;
 
         public void RefreshDirty()
@@ -83,7 +94,8 @@ namespace ProjectMountain
             if (!chunks.TryGetValue(key, out Chunk chunk))
             {
                 var mesh = new Mesh { name = $"Mountain {key}" };
-                mesher.Build(Field, key, mesh);
+                var kinds = new List<GroundKind>();
+                mesher.Build(Field, key, mesh, kinds);
                 if (mesh.vertexCount == 0)
                 {
                     DisposeMesh(mesh);
@@ -93,14 +105,15 @@ namespace ProjectMountain
                 var obj = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
                 obj.transform.SetParent(transform, false);
                 obj.GetComponent<MeshFilter>().sharedMesh = mesh;
-                chunk = new Chunk { mesh = mesh, collider = obj.GetComponent<MeshCollider>(), renderer = obj.GetComponent<MeshRenderer>() };
+                chunk = new Chunk { mesh = mesh, collider = obj.GetComponent<MeshCollider>(), renderer = obj.GetComponent<MeshRenderer>(), kinds = kinds };
                 chunk.renderer.sharedMaterial = surfaceMaterial;
                 chunks.Add(key, chunk);
+                triangleKinds.Add(chunk.collider, kinds);
             }
             else
             {
                 chunk.collider.sharedMesh = null;
-                mesher.Build(Field, key, chunk.mesh);
+                mesher.Build(Field, key, chunk.mesh, chunk.kinds);
             }
 
             bool hasSurface = chunk.mesh.vertexCount > 0;

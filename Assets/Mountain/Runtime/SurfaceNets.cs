@@ -25,12 +25,13 @@ namespace ProjectMountain
             net = new Vector3[density.Length];
         }
 
-        public void Build(MountainField field, Vector3Int chunk, Mesh target)
+        public void Build(MountainField field, Vector3Int chunk, Mesh target, List<GroundKind> kinds)
         {
             vertices.Clear();
             normals.Clear();
             colors.Clear();
             indices.Clear();
+            kinds.Clear();
             target.Clear();
 
             int width = field.ChunkCells * MountainField.SamplesPerCell;
@@ -76,8 +77,8 @@ namespace ProjectMountain
                     var material = field.SampleKind(solid ? point : point + Axes[axis]);
                     Color32 color = field.SurfaceColor(material, (a + b + c + d) * .25f);
                     if (!solid) (b, d) = (d, b);
-                    AddTriangle(a, b, c, color);
-                    AddTriangle(a, c, d, color);
+                    if (AddTriangle(a, b, c, color)) kinds.Add(material);
+                    if (AddTriangle(a, c, d, color)) kinds.Add(material);
                 }
             }
 
@@ -116,16 +117,17 @@ namespace ProjectMountain
             return true;
         }
 
-        private void AddTriangle(Vector3 a, Vector3 b, Vector3 c, Color32 color)
+        private bool AddTriangle(Vector3 a, Vector3 b, Vector3 c, Color32 color)
         {
             Vector3 cross = Vector3.Cross(b - a, c - a);
-            if (cross.sqrMagnitude < 1e-12f) return;
+            if (cross.sqrMagnitude < 1e-12f) return false;
             Vector3 normal = cross.normalized;
             int start = vertices.Count;
             vertices.Add(a); vertices.Add(b); vertices.Add(c);
             normals.Add(normal); normals.Add(normal); normals.Add(normal);
             colors.Add(color); colors.Add(color); colors.Add(color);
             indices.Add(start); indices.Add(start + 1); indices.Add(start + 2);
+            return true;
         }
 
         private int AxisStride(int axis) => axis == 0 ? 1 : axis == 1 ? stride : slice;

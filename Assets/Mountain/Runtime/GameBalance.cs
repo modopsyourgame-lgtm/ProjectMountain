@@ -69,6 +69,26 @@ namespace ProjectMountain
         public Color32 groundTint = new(106, 137, 91, 255);
         public Color32 skyTint = new(178, 206, 219, 255);
 
+        [Header("Player and trading")]
+        public Vector3 spawnPosition = new(0, .1f, -44f);
+        public Vector3 salePosition = new(-3, .5f, -43f);
+        public Vector3 saleSize = new(2, 1, 2);
+        public Color32 saleTint = new(122, 126, 126, 255);
+        public float interactionRange = 4;
+        public float bagCapacity = 2;
+        public float playerHeight = 1.75f;
+        public float playerRadius = .31f;
+        public float eyeHeight = 1.6f;
+        public float walkSpeed = 4.5f;
+        public float sprintMultiplier = 1.55f;
+        public float jumpHeight = 1.15f;
+        public float gravity = 21;
+        public float slopeLimit = 62;
+        public float stepHeight = .36f;
+        public float mouseSensitivity = .105f;
+        public float lookLimit = 88;
+        public float feedbackSeconds = .8f;
+
         [Header("Tools by ID")]
         public Tool[] tools =
         {

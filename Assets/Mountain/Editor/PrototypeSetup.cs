@@ -1,4 +1,6 @@
 using ProjectMountain;
+using TMPro;
+using UnityEngine.TextCore.LowLevel;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -51,10 +53,31 @@ public static class PrototypeSetup
         config.FindProperty("view").objectReferenceValue = camera;
         config.ApplyModifiedPropertiesWithoutUndo();
 
+        var game = root.GetComponent<MountainGame>();
+        if (game == null) game = root.gameObject.AddComponent<MountainGame>();
+        var gameConfig = new SerializedObject(game);
+        gameConfig.FindProperty("terrain").objectReferenceValue = root;
+        gameConfig.FindProperty("saleMaterial").objectReferenceValue = GetMaterial("Sale", Shader.Find("Universal Render Pipeline/Lit"), balance.saleTint);
+        gameConfig.FindProperty("font").objectReferenceValue = GetFont();
+        gameConfig.ApplyModifiedPropertiesWithoutUndo();
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
+    }
+
+    private static TMP_FontAsset GetFont()
+    {
+        const string path = "Assets/Mountain/UI/MountainFont.asset";
+        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+        if (font != null) return font;
+        var source = AssetDatabase.LoadAssetAtPath<Font>("Assets/Mountain/UI/NotoSansKR.ttf");
+        font = TMP_FontAsset.CreateFontAsset(source, 52, 6, GlyphRenderMode.SDFAA, 1024, 1024);
+        AssetDatabase.CreateAsset(font, path);
+        AssetDatabase.AddObjectToAsset(font.material, font);
+        foreach (var atlas in font.atlasTextures) AssetDatabase.AddObjectToAsset(atlas, font);
+        return font;
     }
 
     private static Material GetMaterial(string name, Shader shader, Color color)

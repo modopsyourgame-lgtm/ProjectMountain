@@ -442,6 +442,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1856421093}
   - component: {fileID: 1856421092}
+  - component: {fileID: 1856421094}
   m_Layer: 0
   m_Name: Mountain
   m_TagString: Untagged
@@ -480,6 +481,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1856421094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1856421091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ac538418c2ca574d9150f7a4f4717db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mountain.Runtime::ProjectMountain.MountainGame
+  terrain: {fileID: 1856421092}
+  font: {fileID: 11400000, guid: 12e77790575a46c4b90a45eb2029d47d, type: 2}
+  saleMaterial: {fileID: 2100000, guid: 719e466ef3cfb55469dc8c4b50a6a06d, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

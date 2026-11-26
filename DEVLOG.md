@@ -1,5 +1,11 @@
 # ProjectMountain 개발 이력
 
+## 2026-11-26 · 2단계 — 플레이어, 도구, 자루, 판매
+
+- Unity 컴파일 오류 0건. PlayMode 2/2. 자루가 모자란 굴착의 부피 불변, 미보유 도구 선택 거부, 판매 금액과 자루 초기화 확인.
+- 캐릭터 컨트롤러와 새 Input System을 연결하고, 씬의 카메라를 플레이어 시점에 사용. 조준한 삼각형의 재질 ID로 도구 제한을 판정.
+- uGUI HUD와 TextMesh Pro Essential Resources를 연결. 한글 폰트로 Noto Sans KR 사용(OFL 파일 포함).
+
 ## 2026-11-26 · 1단계 — 지형, 산, 재질
 
 - Unity 6000.3.14f1 컴파일 오류 0건. EditMode 3/3, PlayMode 1/1.
