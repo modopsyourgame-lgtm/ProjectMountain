@@ -135,6 +135,24 @@ namespace ProjectMountain
         public float logSpacing = .42f;
         public Color32 woodTint = new(120, 78, 48, 255);
 
+        [Header("Shop and detectors")]
+        public Vector3 shopPosition = new(-5.5f, 1, -43);
+        public Vector3 shopSize = new(2, 2, 2);
+        public Color32 shopTint = new(78, 128, 175, 255);
+        public float bagUpgradeOneCapacity = 4;
+        public float bagUpgradeTwoCapacity = 8;
+        public int bagUpgradeOnePrice = 100;
+        public int bagUpgradeTwoPrice = 600;
+        public int relicDetectorPrice = 500;
+        public int soilDetectorPrice = 800;
+        public float relicDetectorRange = 15;
+        public float beepSlowSeconds = .95f;
+        public float beepFastSeconds = .14f;
+        public float beepToneSeconds = .065f;
+        public int beepSampleRate = 22050;
+        public float beepFrequency = 880;
+        [Range(0, 1)] public float beepVolume = .16f;
+
         [Header("Tools by ID")]
         public Tool[] tools =
         {

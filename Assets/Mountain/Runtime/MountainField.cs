@@ -150,7 +150,23 @@ namespace ProjectMountain
         public double ChunkVolume(Vector3Int chunk) =>
             InBounds(chunk, ChunkCount) ? chunkUnits[ChunkIndex(chunk)] * UnitVolume : 0;
 
-        public Vector3 ChunkCenter(Vector3Int chunk) => Origin + (Vector3)(chunk * ChunkCells) + Vector3.one * (ChunkCells * .5f);
+        public Vector3 ChunkAnchor(Vector3Int chunk)
+        {
+            Vector3Int first = chunk * ChunkCells;
+            Vector3Int last = Vector3Int.Min(Size, first + Vector3Int.one * ChunkCells);
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            for (int z = first.z; z < last.z; z++)
+            for (int y = first.y; y < last.y; y++)
+            for (int x = first.x; x < last.x; x++)
+            {
+                var p = new Vector3Int(x, y, z);
+                if (cells[Index(p)].solid == 0) continue;
+                sum += (Vector3)p + Vector3.one * .5f;
+                count++;
+            }
+            return count > 0 ? Origin + sum / count : Origin + (Vector3)first;
+        }
 
         public bool IsSolid(Vector3 point) => DensityAt(Vector3Int.FloorToInt((point - Origin) / SampleSpacing)) > 0;
 

@@ -59,12 +59,14 @@ public static class PrototypeSetup
         gameConfig.FindProperty("terrain").objectReferenceValue = root;
         gameConfig.FindProperty("saleMaterial").objectReferenceValue = GetMaterial("Sale", Shader.Find("Universal Render Pipeline/Lit"), balance.saleTint);
         gameConfig.FindProperty("font").objectReferenceValue = GetFont();
+        gameConfig.FindProperty("shopMaterial").objectReferenceValue = GetMaterial("Shop", Shader.Find("Universal Render Pipeline/Lit"), balance.shopTint);
         gameConfig.FindProperty("propShader").objectReferenceValue = Shader.Find("Universal Render Pipeline/Lit");
         gameConfig.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        EditorUtility.SetDirty(balance);
         AssetDatabase.SaveAssets();
     }
 

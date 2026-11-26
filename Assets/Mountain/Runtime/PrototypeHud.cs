@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace ProjectMountain
 {
-    internal sealed class PrototypeHud
+    internal sealed partial class PrototypeHud
     {
         private static readonly Color Paper = new Color32(242, 237, 222, 255);
         private static readonly Color Panel = new Color32(26, 36, 30, 237);

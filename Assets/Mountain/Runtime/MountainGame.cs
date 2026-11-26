@@ -1,6 +1,8 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.EventSystems;
 
 namespace ProjectMountain
 {
@@ -11,10 +13,13 @@ namespace ProjectMountain
         [SerializeField] private TMP_FontAsset font;
         [SerializeField] private Material saleMaterial;
         [SerializeField] private Shader propShader;
+        [SerializeField] private Material shopMaterial;
 
         private FirstPersonMotor motor;
         private PrototypeHud hud;
-        private Collider sale;
+        private Collider sale, shop;
+        private bool shopOpen;
+        private Prospecting prospecting;
         private float nextAction, noticeUntil;
         private string notice;
         private bool hasFocus;
@@ -32,15 +37,21 @@ namespace ProjectMountain
             player.transform.position = Balance.spawnPosition;
             motor = player.AddComponent<FirstPersonMotor>();
             motor.Initialize(terrain.View, Balance);
-            var bin = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            bin.name = "Sale";
-            bin.transform.SetParent(transform, false);
+            var bin = WorldMeshes.Primitive("Sale", PrimitiveType.Cube, transform, saleMaterial);
             bin.transform.position = Balance.salePosition;
             bin.transform.localScale = Balance.saleSize;
-            bin.GetComponent<MeshRenderer>().sharedMaterial = saleMaterial;
             sale = bin.GetComponent<Collider>();
+            var kiosk = WorldMeshes.Primitive("Shop", PrimitiveType.Cube, transform, shopMaterial);
+            kiosk.transform.position = Balance.shopPosition;
+            kiosk.transform.localScale = Balance.shopSize;
+            shop = kiosk.GetComponent<Collider>();
+            var input = new GameObject("EventSystem", typeof(EventSystem));
+            input.transform.SetParent(transform, false);
+            input.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
             Forest = new Woodcutting(transform, terrain, propShader);
             hud = new PrototypeHud(transform, font);
+            hud.BuildShop(Inventory, CloseShop);
+            prospecting = new Prospecting(gameObject, terrain, Forest, hud);
             RefreshHud();
             SetCursor(true);
         }
@@ -50,6 +61,12 @@ namespace ProjectMountain
             Forest.Tick(Time.deltaTime);
             Keyboard keys = Keyboard.current;
             Mouse mouse = Mouse.current;
+            if (shopOpen)
+            {
+                if (keys?.escapeKey.wasPressedThisFrame == true) CloseShop();
+                return;
+            }
+
             if (keys?.escapeKey.wasPressedThisFrame == true) SetCursor(false);
             if (!hasFocus)
             {
@@ -61,7 +78,9 @@ namespace ProjectMountain
             if (keys?.digit2Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Shovel);
             if (keys?.digit3Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Drill);
             if (keys?.digit4Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Axe);
+            if (keys?.tKey.wasPressedThisFrame == true && Inventory.Owns(ShopItem.SoilDetector)) prospecting.ToggleSoil();
             motor.Tick(keys, mouse, 1);
+            prospecting.Update(Inventory.Owns(ShopItem.RelicDetector), float.PositiveInfinity);
 
             string prompt = "";
             Camera camera = terrain.View;
@@ -73,6 +92,11 @@ namespace ProjectMountain
                     prompt = "[E] 판매";
                     if (keys?.eKey.wasPressedThisFrame == true && Inventory.Used > 0)
                         Notify($"+{Inventory.Sell():0.##}");
+                }
+                else if (hit.collider == shop)
+                {
+                    prompt = "[E] 상점";
+                    if (keys?.eKey.wasPressedThisFrame == true) OpenShop();
                 }
                 else if (Forest.TryGetTree(hit.collider, out var tree))
                 {
@@ -129,6 +153,20 @@ namespace ProjectMountain
             return Inventory.Dig(terrain, hit.point, Balance.tools[(int)tool].radius, out removed);
         }
 
+        private void OpenShop()
+        {
+            shopOpen = true;
+            SetCursor(false);
+            hud.ShowShop(true);
+        }
+
+        private void CloseShop()
+        {
+            shopOpen = false;
+            hud.ShowShop(false);
+            SetCursor(true);
+        }
+
         private void Notify(string message)
         {
             notice = message;
@@ -146,6 +184,7 @@ namespace ProjectMountain
 
         private void OnDestroy()
         {
+            prospecting?.Dispose();
             Forest?.Dispose();
             SetCursor(false);
         }

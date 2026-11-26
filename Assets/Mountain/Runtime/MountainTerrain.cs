@@ -97,11 +97,13 @@ namespace ProjectMountain
         }
 
         public int MeshCount => chunks.Count;
+        public int Revision { get; private set; }
 
         public void RefreshDirty()
         {
             foreach (var chunk in Field.DirtyChunks) Rebuild(chunk);
             Field.DirtyChunks.Clear();
+            Revision++;
         }
 
         private bool HasNearbyDensity(Vector3Int chunk)

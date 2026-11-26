@@ -63,6 +63,93 @@ MonoBehaviour:
   skyTint:
     serializedVersion: 2
     rgba: 4292595378
+  spawnPosition: {x: 0, y: 0.1, z: -44}
+  salePosition: {x: -3, y: 0.5, z: -43}
+  saleSize: {x: 2, y: 1, z: 2}
+  saleTint:
+    serializedVersion: 2
+    rgba: 4286479994
+  interactionRange: 4
+  bagCapacity: 2
+  playerHeight: 1.75
+  playerRadius: 0.31
+  eyeHeight: 1.6
+  walkSpeed: 4.5
+  sprintMultiplier: 1.55
+  jumpHeight: 1.15
+  gravity: 21
+  slopeLimit: 62
+  stepHeight: 0.36
+  mouseSensitivity: 0.105
+  lookLimit: 88
+  feedbackSeconds: 0.8
+  trees:
+  - label: "\uC18C\uB098\uBB34"
+    count: 72
+    chops: 5
+    logs: 3
+    price: 10
+    height: 6
+    trunkDiameter: 0.44
+    crownTint:
+      serializedVersion: 2
+      rgba: 4282739256
+  - label: "\uCC38\uB098\uBB34"
+    count: 36
+    chops: 8
+    logs: 4
+    price: 20
+    height: 5
+    trunkDiameter: 0.55
+    crownTint:
+      serializedVersion: 2
+      rgba: 4282748761
+  - label: "\uACE0\uBAA9"
+    count: 12
+    chops: 15
+    logs: 6
+    price: 60
+    height: 8
+    trunkDiameter: 0.84
+    crownTint:
+      serializedVersion: 2
+      rgba: 4282478148
+  forestSeed: 34519
+  pineConeSides: 10
+  treePlacementAttempts: 50000
+  treeSpacing: 3
+  oldGrowthMinHeight: 0.5
+  trunkHeightRatio: 0.55
+  crownHeightRatio: 0.66
+  crownWidthRatio: 0.56
+  stumpRadius: 0.5
+  stumpDepth: 0.8
+  treeFallSeconds: 1.5
+  logLength: 1
+  logDiameter: 0.33
+  logVolume: 0.5
+  logSpacing: 0.42
+  woodTint:
+    serializedVersion: 2
+    rgba: 4281355896
+  shopPosition: {x: -5.5, y: 1, z: -43}
+  shopSize: {x: 2, y: 2, z: 2}
+  shopTint:
+    serializedVersion: 2
+    rgba: 4289691726
+  bagUpgradeOneCapacity: 4
+  bagUpgradeTwoCapacity: 8
+  bagUpgradeOnePrice: 100
+  bagUpgradeTwoPrice: 600
+  relicDetectorPrice: 500
+  soilDetectorPrice: 800
+  relicDetectorRange: 15
+  beepSlowSeconds: 0.95
+  beepFastSeconds: 0.14
+  beepToneSeconds: 0.065
+  beepSampleRate: 22050
+  beepFrequency: 880
+  beepVolume: 0.16
   tools:
   - label: "\uBAA8\uC885\uC0BD"
     radius: 0.6
