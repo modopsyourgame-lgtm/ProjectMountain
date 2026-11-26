@@ -8,11 +8,21 @@ namespace ProjectMountain
         private readonly GameBalance balance;
         private readonly bool[] owned = { true, false, false, false };
         private GroundVolume ground;
+        private readonly int[] logs = new int[3];
 
         public MountainInventory(GameBalance balance) => this.balance = balance;
 
         public GroundVolume Ground => ground;
-        public double Used => ground.Total;
+        public double Used => ground.Total + LogCount * balance.logVolume;
+        public int LogCount => logs[0] + logs[1] + logs[2];
+        public int Logs(TreeKind kind) => logs[(int)kind];
+
+        public bool TryStoreLog(TreeKind kind)
+        {
+            if (Free < balance.logVolume) return false;
+            logs[(int)kind]++;
+            return true;
+        }
         public double Capacity => balance.bagCapacity;
         public double Free => Math.Max(0, Capacity - Used);
         public double Money { get; private set; }
@@ -42,6 +52,8 @@ namespace ProjectMountain
             double value = 0;
             for (var kind = GroundKind.Soil; kind <= GroundKind.Granite; kind++)
                 value += ground[kind] * balance.ground[(int)kind].price;
+            for (int kind = 0; kind < logs.Length; kind++) value += logs[kind] * balance.trees[kind].price;
+            Array.Clear(logs, 0, logs.Length);
             ground = default;
             Money += value;
             Earned += value;

@@ -33,13 +33,13 @@ namespace ProjectMountain
             root = (RectTransform)obj.transform;
 
             Vector2 topLeft = new(0, 1);
-            RectTransform card = Block("MountainProgress", root, topLeft, new Vector2(26, -25), new Vector2(241, 220), Panel);
+            RectTransform card = Block("MountainProgress", root, topLeft, new Vector2(26, -25), new Vector2(241, 239), Panel);
             progress = Text("RemainingMountain", card, topLeft, new Vector2(16, -12), new Vector2(209, 27), 19, Paper);
             mountainFill = Bar("Mountain", card, topLeft, new Vector2(16, -46), MeterWidth, Sage);
             treeCount = Text("RemainingTrees", card, topLeft, new Vector2(16, -61), new Vector2(209, 23), 15, Muted);
             bag = Text("Bag", card, topLeft, new Vector2(16, -96), new Vector2(209, 23), 16, Paper);
             bagFill = Bar("Bag", card, topLeft, new Vector2(16, -125), MeterWidth, Gold);
-            contents = Text("Materials", card, topLeft, new Vector2(16, -143), new Vector2(209, 65), 13, Muted);
+            contents = Text("Materials", card, topLeft, new Vector2(16, -143), new Vector2(209, 83), 13, Muted);
 
             Vector2 topRight = new(1, 1);
             RectTransform balanceCard = Block("Wallet", root, topRight, new Vector2(-26, -25), new Vector2(166, 51), Panel);
@@ -72,7 +72,7 @@ namespace ProjectMountain
             bag.SetText($"자루   {inventory.Used:0.0} / {inventory.Capacity:0.0}m³");
             bagFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, MeterWidth * (float)(inventory.Used / inventory.Capacity));
             var ground = inventory.Ground;
-            contents.SetText($"흙  {ground.Soil:0.0}    자갈  {ground.Gravel:0.0}\n바위  {ground.Rock:0.0}    화강암  {ground.Granite:0.0}");
+            contents.SetText($"흙  {ground.Soil:0.0}    자갈  {ground.Gravel:0.0}\n바위  {ground.Rock:0.0}    화강암  {ground.Granite:0.0}\n통나무  {inventory.Logs(TreeKind.Pine)} / {inventory.Logs(TreeKind.Oak)} / {inventory.Logs(TreeKind.OldGrowth)}");
             tool.SetText($"[{(int)inventory.Selected + 1}]  {balance.tools[(int)inventory.Selected].label}");
         }
 

@@ -5,6 +5,7 @@ namespace ProjectMountain
 {
     public enum GroundKind { Soil, Gravel, Rock, Granite }
     public enum ToolKind { Trowel, Shovel, Drill, Axe }
+    public enum TreeKind { Pine, Oak, OldGrowth }
 
     [CreateAssetMenu(menuName = "Project Mountain/Game Balance")]
     public sealed class GameBalance : ScriptableObject
@@ -88,6 +89,51 @@ namespace ProjectMountain
         public float mouseSensitivity = .105f;
         public float lookLimit = 88;
         public float feedbackSeconds = .8f;
+
+        [Serializable]
+        public struct Tree
+        {
+            public string label;
+            public int count, chops, logs, price;
+            public float height, trunkDiameter;
+            public Color32 crownTint;
+
+            public Tree(string label, int count, int chops, int logs, int price, float height, float trunkDiameter, Color32 crownTint)
+            {
+                this.label = label;
+                this.count = count;
+                this.chops = chops;
+                this.logs = logs;
+                this.price = price;
+                this.height = height;
+                this.trunkDiameter = trunkDiameter;
+                this.crownTint = crownTint;
+            }
+        }
+
+        [Header("Trees and timber")]
+        public Tree[] trees =
+        {
+            new("소나무", 72, 5, 3, 10, 6, .44f, new Color32(56, 106, 69, 255)),
+            new("참나무", 36, 8, 4, 20, 5, .55f, new Color32(89, 143, 69, 255)),
+            new("고목", 12, 15, 6, 60, 8, .84f, new Color32(68, 110, 65, 255))
+        };
+        public int forestSeed = 34519;
+        public int pineConeSides = 10;
+        public int treePlacementAttempts = 50000;
+        public float treeSpacing = 3;
+        public float oldGrowthMinHeight = .5f;
+        public float trunkHeightRatio = .55f;
+        public float crownHeightRatio = .66f;
+        public float crownWidthRatio = .56f;
+        public float stumpRadius = .5f;
+        public float stumpDepth = .8f;
+        public float treeFallSeconds = 1.5f;
+        public float logLength = 1;
+        public float logDiameter = .33f;
+        public float logVolume = .5f;
+        public float logSpacing = .42f;
+        public Color32 woodTint = new(120, 78, 48, 255);
 
         [Header("Tools by ID")]
         public Tool[] tools =

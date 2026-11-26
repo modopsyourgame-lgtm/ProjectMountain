@@ -496,6 +496,7 @@ MonoBehaviour:
   terrain: {fileID: 1856421092}
   font: {fileID: 11400000, guid: 12e77790575a46c4b90a45eb2029d47d, type: 2}
   saleMaterial: {fileID: 2100000, guid: 719e466ef3cfb55469dc8c4b50a6a06d, type: 2}
+  propShader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

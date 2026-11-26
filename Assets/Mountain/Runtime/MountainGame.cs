@@ -10,6 +10,7 @@ namespace ProjectMountain
         [SerializeField] private MountainTerrain terrain;
         [SerializeField] private TMP_FontAsset font;
         [SerializeField] private Material saleMaterial;
+        [SerializeField] private Shader propShader;
 
         private FirstPersonMotor motor;
         private PrototypeHud hud;
@@ -21,6 +22,7 @@ namespace ProjectMountain
         public MountainInventory Inventory { get; private set; }
         public GameBalance Balance => terrain.Balance;
         public MountainTerrain Terrain => terrain;
+        public Woodcutting Forest { get; private set; }
 
         private void Start()
         {
@@ -37,6 +39,7 @@ namespace ProjectMountain
             bin.transform.localScale = Balance.saleSize;
             bin.GetComponent<MeshRenderer>().sharedMaterial = saleMaterial;
             sale = bin.GetComponent<Collider>();
+            Forest = new Woodcutting(transform, terrain, propShader);
             hud = new PrototypeHud(transform, font);
             RefreshHud();
             SetCursor(true);
@@ -44,6 +47,7 @@ namespace ProjectMountain
 
         private void Update()
         {
+            Forest.Tick(Time.deltaTime);
             Keyboard keys = Keyboard.current;
             Mouse mouse = Mouse.current;
             if (keys?.escapeKey.wasPressedThisFrame == true) SetCursor(false);
@@ -56,6 +60,7 @@ namespace ProjectMountain
             if (keys?.digit1Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Trowel);
             if (keys?.digit2Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Shovel);
             if (keys?.digit3Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Drill);
+            if (keys?.digit4Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Axe);
             motor.Tick(keys, mouse, 1);
 
             string prompt = "";
@@ -68,6 +73,26 @@ namespace ProjectMountain
                     prompt = "[E] 판매";
                     if (keys?.eKey.wasPressedThisFrame == true && Inventory.Used > 0)
                         Notify($"+{Inventory.Sell():0.##}");
+                }
+                else if (Forest.TryGetTree(hit.collider, out var tree))
+                {
+                    bool axe = Inventory.Selected == ToolKind.Axe;
+                    prompt = axe ? $"{Balance.trees[(int)tree.Kind].label} · [좌클릭] 베기" : "[도끼 필요]";
+                    if (axe && mouse?.leftButton.wasPressedThisFrame == true && Time.time >= nextAction)
+                    {
+                        nextAction = Time.time + Balance.tools[(int)ToolKind.Axe].interval;
+                        if (Forest.Chop(hit.collider))
+                            Notify(tree.ChopsLeft > 0 ? $"남은 도끼질  {tree.ChopsLeft}" : "나무가 쓰러집니다");
+                    }
+                }
+                else if (Forest.TryGetLog(hit.collider, out var log))
+                {
+                    prompt = Inventory.Free < Balance.logVolume ? "[자루 가득]" : "[E] 통나무 줍기";
+                    if (keys?.eKey.wasPressedThisFrame == true)
+                    {
+                        if (Forest.PickUp(hit.collider, Inventory)) Notify($"+{Balance.trees[(int)log.Kind].label} 통나무");
+                        else Notify("[자루 가득]");
+                    }
                 }
                 else if (terrain.TryGetKind(hit, out var kind))
                 {
@@ -110,7 +135,7 @@ namespace ProjectMountain
             noticeUntil = Time.time + Balance.feedbackSeconds;
         }
 
-        private void RefreshHud() => hud.Refresh(terrain.Field.RemainingPercent, 0, Balance, Inventory);
+        private void RefreshHud() => hud.Refresh(terrain.Field.RemainingPercent, Forest.StandingCount, Balance, Inventory);
 
         private void SetCursor(bool locked)
         {
@@ -119,6 +144,10 @@ namespace ProjectMountain
             Cursor.visible = !locked;
         }
 
-        private void OnDestroy() => SetCursor(false);
+        private void OnDestroy()
+        {
+            Forest?.Dispose();
+            SetCursor(false);
+        }
     }
 }

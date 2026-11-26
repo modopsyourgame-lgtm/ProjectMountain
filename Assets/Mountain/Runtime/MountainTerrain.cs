@@ -21,6 +21,9 @@ namespace ProjectMountain
         private readonly Dictionary<Vector3Int, Chunk> chunks = new();
         private readonly Dictionary<Collider, List<GroundKind>> triangleKinds = new();
         private SurfaceNets mesher;
+        private Collider floorCollider;
+        private readonly RaycastHit[] supportHits = new RaycastHit[32];
+        public event System.Action<Vector3, float> Excavated;
         public MountainField Field { get; private set; }
         public GameBalance Balance => balance;
         public Camera View => view;
@@ -43,6 +46,7 @@ namespace ProjectMountain
             ground.transform.localPosition = Vector3.down * .5f;
             ground.transform.localScale = new Vector3(balance.groundWidth, 1, balance.groundWidth);
             ground.GetComponent<MeshRenderer>().sharedMaterial = groundMaterial;
+            floorCollider = ground.GetComponent<Collider>();
 
             Vector3Int size = Field.ChunkCount;
             for (int z = 0; z < size.z; z++)
@@ -57,7 +61,11 @@ namespace ProjectMountain
         public DigResult Dig(Vector3 point, float radius, ToolKind tool, double capacity, out GroundVolume removed)
         {
             var result = Field.Dig(point, radius, tool, capacity, out removed);
-            if (result == DigResult.Removed) RefreshDirty();
+            if (result == DigResult.Removed)
+            {
+                RefreshDirty();
+                Excavated?.Invoke(point, radius);
+            }
             return result;
         }
 
@@ -70,6 +78,22 @@ namespace ProjectMountain
                 hit.triangleIndex < 0 || hit.triangleIndex >= kinds.Count) return false;
             kind = kinds[hit.triangleIndex];
             return true;
+        }
+
+        public bool FindSupport(Vector3 from, out RaycastHit support)
+        {
+            int hits = Physics.RaycastNonAlloc(from, Vector3.down, supportHits, balance.height * 3,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            support = default;
+            float closest = float.PositiveInfinity;
+            for (int i = 0; i < hits; i++)
+            {
+                RaycastHit candidate = supportHits[i];
+                if (candidate.distance >= closest || (candidate.collider != floorCollider && !Owns(candidate.collider))) continue;
+                support = candidate;
+                closest = candidate.distance;
+            }
+            return support.collider != null;
         }
 
         public int MeshCount => chunks.Count;
