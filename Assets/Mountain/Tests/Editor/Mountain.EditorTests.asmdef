@@ -1,0 +1,6 @@
+{
+  "name": "Mountain.EditorTests",
+  "includePlatforms": ["Editor"],
+  "references": ["Mountain.Runtime"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

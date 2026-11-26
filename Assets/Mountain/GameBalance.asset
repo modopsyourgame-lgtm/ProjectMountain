@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24ea96db7f1fef64aa30923c4470e7af, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: Mountain.Runtime::ProjectMountain.GameBalance
+  radius: 40
+  height: 40
+  chunkCells: 16
+  noiseAmplitude: 0.1
+  mountainNoiseFrequency: 0.085
+  depositNoiseFrequency: 0.21
+  grassDepth: 1
+  mountainSeed: 20413
+  groundWidth: 192
+  ground:
+  - label: "\uD759"
+    tint:
+      serializedVersion: 2
+      rgba: 4281949068
+    price: 5
+    minimumTool: 0
+    digMultiplier: 1
+    share: 0.75
+  - label: "\uC790\uAC08"
+    tint:
+      serializedVersion: 2
+      rgba: 4287470509
+    price: 8
+    minimumTool: 1
+    digMultiplier: 1
+    share: 0.1
+  - label: "\uBC14\uC704"
+    tint:
+      serializedVersion: 2
+      rgba: 4286545525
+    price: 20
+    minimumTool: 2
+    digMultiplier: 1
+    share: 0.1
+  - label: "\uD654\uAC15\uC554"
+    tint:
+      serializedVersion: 2
+      rgba: 4283319871
+    price: 40
+    minimumTool: 2
+    digMultiplier: 0.5
+    share: 0.05
+  grassTint:
+    serializedVersion: 2
+    rgba: 4282879586
+  groundTint:
+    serializedVersion: 2
+    rgba: 4284189034
+  skyTint:
+    serializedVersion: 2
+    rgba: 4292595378
+  tools:
+  - label: "\uBAA8\uC885\uC0BD"
+    radius: 0.6
+    interval: 0.4
+    price: 0
+  - label: "\uC0BD"
+    radius: 1
+    interval: 0.5
+    price: 150
+  - label: "\uB4DC\uB9B4"
+    radius: 1.6
+    interval: 0.1
+    price: 1500
+  - label: "\uB3C4\uB07C"
+    radius: 0
+    interval: 0.6
+    price: 80

@@ -1,0 +1,5 @@
+{
+  "name": "Mountain.Runtime",
+  "rootNamespace": "ProjectMountain",
+  "references": ["Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.TextMeshPro", "Unity.ugui"]
+}
