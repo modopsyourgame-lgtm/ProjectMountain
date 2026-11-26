@@ -1,7 +1,7 @@
 [코덱스] ProjectMountain 1단계 프로토타입 제작
 
 ## 프로젝트 개요
-- 경로: C:\Unity\ProjectMountain (Unity 6000.3.14f1, URP Universal 3D 템플릿으로 방금 생성됨)
+- 경로: D:\Unity\ProjectMountain (Unity 6000.3.14f1, URP Universal 3D 템플릿으로 방금 생성됨)
 - 장르: 1인칭 힐링 + 자동화 공장 게임. 목표는 산 하나(흙, 돌, 나무)를 전부 치우는 것. 다 치우면 엔딩.
 - 이번 범위는 손으로 파고 베고 나르는 단계만. 컨베이어·기계 자동화, 야생동물은 범위 밖.
 - 입력은 새 Input System 패키지 사용.
