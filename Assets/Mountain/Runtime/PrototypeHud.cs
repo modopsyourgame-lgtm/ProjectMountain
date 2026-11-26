@@ -48,8 +48,8 @@ namespace ProjectMountain
             Vector2 bottom = new(.5f, 0);
             RectTransform toolCard = Block("Tool", root, bottom, new Vector2(0, 25), new Vector2(260, 47), Panel);
             tool = Text("Equipped", toolCard, new Vector2(.5f, .5f), Vector2.zero, new Vector2(240, 40), 18, Paper, TextAlignmentOptions.Center);
-            var controls = Text("Controls", root, new Vector2(0, 0), new Vector2(26, 28), new Vector2(430, 30), 14, Paper);
-            controls.text = "WASD 이동  ·  Shift 달리기  ·  Space 점프";
+            var controls = Text("Controls", root, new Vector2(0, 0), new Vector2(26, 28), new Vector2(470, 30), 14, Paper);
+            controls.text = "WASD 이동  ·  Shift 달리기  ·  Space 점프  ·  Tab 도감";
             controls.fontStyle = FontStyles.Bold;
 
             Vector2 center = new(.5f, .5f);

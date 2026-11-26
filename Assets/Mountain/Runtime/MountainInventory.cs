@@ -18,7 +18,13 @@ namespace ProjectMountain
         private GroundVolume ground;
         private readonly int[] logs = new int[3];
 
-        public MountainInventory(GameBalance balance) => this.balance = balance;
+        public MountainInventory(GameBalance balance)
+        {
+            this.balance = balance;
+            Modifiers = new StatModifiers(balance);
+        }
+
+        public StatModifiers Modifiers { get; }
 
         public GroundVolume Ground => ground;
         public double Used => ground.Total + LogCount * balance.logVolume;
@@ -31,8 +37,8 @@ namespace ProjectMountain
             logs[(int)kind]++;
             return true;
         }
-        public double Capacity => Owns(ShopItem.BagTwo) ? balance.bagUpgradeTwoCapacity :
-            Owns(ShopItem.BagOne) ? balance.bagUpgradeOneCapacity : balance.bagCapacity;
+        public double Capacity => Modifiers.Bag(Owns(ShopItem.BagTwo) ? balance.bagUpgradeTwoCapacity :
+            Owns(ShopItem.BagOne) ? balance.bagUpgradeOneCapacity : balance.bagCapacity);
         public double Free => Math.Max(0, Capacity - Used);
         public double Money { get; private set; }
         public double Earned { get; private set; }
@@ -85,6 +91,7 @@ namespace ProjectMountain
             for (int kind = 0; kind < logs.Length; kind++) value += logs[kind] * balance.trees[kind].price;
             Array.Clear(logs, 0, logs.Length);
             ground = default;
+            value = Modifiers.Sale(value);
             Money += value;
             Earned += value;
             return value;

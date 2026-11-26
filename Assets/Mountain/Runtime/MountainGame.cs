@@ -18,10 +18,11 @@ namespace ProjectMountain
         private FirstPersonMotor motor;
         private PrototypeHud hud;
         private Collider sale, shop;
-        private bool shopOpen;
+        private bool shopOpen, codexOpen;
+        public RelicWorld Relics { get; private set; }
         private Prospecting prospecting;
-        private float nextAction, noticeUntil;
-        private string notice;
+        private float nextAction, noticeUntil, relicNoticeUntil;
+        private string notice, relicNotice;
         private bool hasFocus;
 
         public MountainInventory Inventory { get; private set; }
@@ -51,6 +52,8 @@ namespace ProjectMountain
             Forest = new Woodcutting(transform, terrain, propShader);
             hud = new PrototypeHud(transform, font);
             hud.BuildShop(Inventory, CloseShop);
+            hud.BuildCodex(Balance, ToggleCodex);
+            Relics = new RelicWorld(transform, terrain, propShader, System.Guid.NewGuid().GetHashCode());
             prospecting = new Prospecting(gameObject, terrain, Forest, hud);
             RefreshHud();
             SetCursor(true);
@@ -61,12 +64,22 @@ namespace ProjectMountain
             Forest.Tick(Time.deltaTime);
             Keyboard keys = Keyboard.current;
             Mouse mouse = Mouse.current;
+            if (codexOpen)
+            {
+                if (keys?.tabKey.wasPressedThisFrame == true || keys?.escapeKey.wasPressedThisFrame == true) ToggleCodex();
+                return;
+            }
             if (shopOpen)
             {
                 if (keys?.escapeKey.wasPressedThisFrame == true) CloseShop();
                 return;
             }
 
+            if (keys?.tabKey.wasPressedThisFrame == true && hasFocus)
+            {
+                ToggleCodex();
+                return;
+            }
             if (keys?.escapeKey.wasPressedThisFrame == true) SetCursor(false);
             if (!hasFocus)
             {
@@ -79,8 +92,8 @@ namespace ProjectMountain
             if (keys?.digit3Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Drill);
             if (keys?.digit4Key.wasPressedThisFrame == true) Inventory.Select(ToolKind.Axe);
             if (keys?.tKey.wasPressedThisFrame == true && Inventory.Owns(ShopItem.SoilDetector)) prospecting.ToggleSoil();
-            motor.Tick(keys, mouse, 1);
-            prospecting.Update(Inventory.Owns(ShopItem.RelicDetector), float.PositiveInfinity);
+            motor.Tick(keys, mouse, Inventory.Modifiers.Speed);
+            prospecting.Update(Inventory.Owns(ShopItem.RelicDetector), Relics.NearestDistance(terrain.View.transform.position));
 
             string prompt = "";
             Camera camera = terrain.View;
@@ -97,6 +110,16 @@ namespace ProjectMountain
                 {
                     prompt = "[E] 상점";
                     if (keys?.eKey.wasPressedThisFrame == true) OpenShop();
+                }
+                else if (Relics.TryGet(hit.collider, out var relic))
+                {
+                    prompt = "[E] 유물 획득";
+                    if (keys?.eKey.wasPressedThisFrame == true && Relics.Collect(hit.collider, Inventory.Modifiers))
+                    {
+                        GameBalance.Relic definition = Balance.relics[(int)relic.Kind];
+                        relicNotice = $"유물 획득: {definition.label} - {definition.Effect}";
+                        relicNoticeUntil = Time.time + Balance.relicNoticeSeconds;
+                    }
                 }
                 else if (Forest.TryGetTree(hit.collider, out var tree))
                 {
@@ -140,7 +163,7 @@ namespace ProjectMountain
                 }
             }
 
-            hud.Prompt(prompt, Time.time < noticeUntil ? notice : "");
+            hud.Prompt(prompt, Time.time < relicNoticeUntil ? relicNotice : Time.time < noticeUntil ? notice : "");
             RefreshHud();
         }
 
@@ -150,7 +173,8 @@ namespace ProjectMountain
             if (!terrain.TryGetKind(hit, out var kind)) return DigResult.Empty;
             ToolKind tool = Inventory.Selected;
             if (!terrain.Field.CanDig(kind, tool)) return DigResult.ToolRequired;
-            return Inventory.Dig(terrain, hit.point, Balance.tools[(int)tool].radius, out removed);
+            float radius = Inventory.Modifiers.DigRadius(Balance.tools[(int)tool].radius);
+            return Inventory.Dig(terrain, hit.point, radius, out removed);
         }
 
         private void OpenShop()
@@ -165,6 +189,13 @@ namespace ProjectMountain
             shopOpen = false;
             hud.ShowShop(false);
             SetCursor(true);
+        }
+
+        private void ToggleCodex()
+        {
+            codexOpen = !codexOpen;
+            hud.ShowCodex(codexOpen, Inventory.Modifiers);
+            SetCursor(!codexOpen);
         }
 
         private void Notify(string message)
@@ -184,6 +215,7 @@ namespace ProjectMountain
 
         private void OnDestroy()
         {
+            Relics?.Dispose();
             prospecting?.Dispose();
             Forest?.Dispose();
             SetCursor(false);

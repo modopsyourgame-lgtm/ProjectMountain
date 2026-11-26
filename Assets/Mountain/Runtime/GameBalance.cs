@@ -6,6 +6,8 @@ namespace ProjectMountain
     public enum GroundKind { Soil, Gravel, Rock, Granite }
     public enum ToolKind { Trowel, Shovel, Drill, Axe }
     public enum TreeKind { Pine, Oak, OldGrowth }
+    public enum RelicKind { Gloves, Boots, Pouch, Coin, GiantHand }
+    public enum RelicRarity { Common, Rare, Legendary }
 
     [CreateAssetMenu(menuName = "Project Mountain/Game Balance")]
     public sealed class GameBalance : ScriptableObject
@@ -152,6 +154,48 @@ namespace ProjectMountain
         public int beepSampleRate = 22050;
         public float beepFrequency = 880;
         [Range(0, 1)] public float beepVolume = .16f;
+
+        [Serializable]
+        public struct Relic
+        {
+            public string label;
+            public string stat;
+            public RelicRarity rarity;
+            public float multiplier;
+
+            public Relic(string label, string stat, RelicRarity rarity, float multiplier)
+            {
+                this.label = label;
+                this.stat = stat;
+                this.rarity = rarity;
+                this.multiplier = multiplier;
+            }
+
+            public string Effect => $"{stat} +{(multiplier - 1) * 100:0.#}%";
+        }
+
+        [Header("Relics")]
+        public Relic[] relics =
+        {
+            new("부지런한 장갑", "굴착 부피", RelicRarity.Common, 1.2f),
+            new("가벼운 장화", "이동 속도", RelicRarity.Common, 1.15f),
+            new("끝없는 주머니", "자루 용량", RelicRarity.Rare, 1.5f),
+            new("상인의 동전", "판매가", RelicRarity.Rare, 1.25f),
+            new("거인의 손", "굴착 반지름", RelicRarity.Legendary, 1.3f)
+        };
+        public string[] rarityNames = { "일반", "희귀", "전설" };
+        public Color32[] rarityTints =
+        {
+            new(244, 245, 230, 255), new(99, 165, 239, 255), new(255, 200, 95, 255)
+        };
+        public float relicDiameter = .4f;
+        public float relicSpacing = 5;
+        public float relicBurialClearance = .6f;
+        public float commonInnerBoundary = .5f;
+        public float legendaryOuterBoundary = .25f;
+        public float relicEmission = .18f;
+        public float relicNoticeSeconds = 3;
+        public int relicPlacementAttempts = 25000;
 
         [Header("Tools by ID")]
         public Tool[] tools =
