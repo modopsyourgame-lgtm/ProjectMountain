@@ -73,7 +73,8 @@ namespace ProjectMountain
         public Color32 skyTint = new(178, 206, 219, 255);
 
         [Header("Player and trading")]
-        public Vector3 spawnPosition = new(0, .1f, -44f);
+        public Vector3 spawnPosition = new(0, .1f, -49f);
+        public float spawnYaw = -8f;
         public Vector3 salePosition = new(-3, .5f, -43f);
         public Vector3 saleSize = new(2, 1, 2);
         public Color32 saleTint = new(122, 126, 126, 255);
@@ -126,6 +127,7 @@ namespace ProjectMountain
         public float treeSpacing = 3;
         public float oldGrowthMinHeight = .5f;
         public float trunkHeightRatio = .55f;
+        public float trunkEmbedDepth = .22f;
         public float crownHeightRatio = .66f;
         public float crownWidthRatio = .56f;
         public float stumpRadius = .5f;
@@ -196,6 +198,13 @@ namespace ProjectMountain
         public float relicEmission = .18f;
         public float relicNoticeSeconds = 3;
         public int relicPlacementAttempts = 25000;
+
+        [Header("Ending and debug controls")]
+        public float endingVolume = 1;
+        public bool debugCheats = true;
+        public int debugMoney = 10000;
+        [Range(0, 1)] public float debugRemainingFraction = .01f;
+        [Range(0, 1)] public float debugPatchDepth = .8f;
 
         [Header("Tools by ID")]
         public Tool[] tools =

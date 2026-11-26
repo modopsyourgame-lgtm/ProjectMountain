@@ -3,7 +3,8 @@
 ## 기획
 
 - 흙·돌·나무로 이루어진 산을 손으로 끝까지 치우는 1인칭 프로토타입. 광원은 따뜻한 낮, 하늘은 옅은 청회색, 산의 단면은 녹색·갈색·회갈색·회색 계열의 플랫 셰이딩.
-- [Potato Please](https://store.steampowered.com/app/5266240/Potato_Please/)에서 1인칭 수작업과 도구 업그레이드의 리듬을, [Needle In A Haystack Simulator](https://store.steampowered.com/app/5159870/Needle_in_A_Haystack_Stimulator/)에서 대량의 재료 사이에서 작은 목표물을 발견하는 구도를 참고.
+- 실행은 Unity의 Assets/Scenes/ProjectMountain.unity에서 Play 또는 Builds/Windows/ProjectMountain.exe.
+- [Potato Please](https://store.steampowered.com/app/5266240/Potato_Please/)에서 1인칭 수작업과 도구 업그레이드의 리듬을, [Needle In A Haystack Simulator](https://store.steampowered.com/app/5159870/Needle_In_A_Haystack_Simulator_%E5%B9%B2%E3%81%97%E8%8D%89%E3%81%AE%E4%B8%AD%E3%81%AE%E9%87%9D/)에서 대량의 재료 사이에서 작은 목표물을 발견하는 구도를 참고.
 
 ## 고칠 것
 
@@ -16,10 +17,11 @@
 - 나무 120그루, 도끼질과 밑동 굴착, 1.5초 낙목, 통나무 수집·판매.
 - 상점 7품목, 용량 업그레이드, 흙 위치 표시, 유물 탐지 신호 및 합성 비프음.
 - 씨드별 유물 5개, 발견 알림, 도감, 영구 보너스.
+- 산 1m³ 미만 및 나무·바닥 통나무 0 조건의 엔딩, 새 게임, F5~F8 치트.
 
 ## 다음 목표
 
-- 6단계. 엔딩, 치트, 성능 측정과 전체 검증.
+- 플레이 감각을 확인하고 GameBalance 수치 검토.
 
 ## 확인 필요
 
@@ -27,3 +29,6 @@
 - 굴착 부피는 1m 재질 셀마다 0.5m 간격으로 배치한 밀도 샘플을 합산. 부피는 이 밀도 모델에서 정확하고 표면 메시가 그 근사 경계를 표시.
 - 같은 구로 반복 굴착하면 일반 재질은 두 번째부터 0m³. 화강암은 1회당 절반이므로 두 번째에 남은 절반을 제거.
 - 장갑 효과는 구형 절삭 범위의 부피 +20%로 적용. 경계, 기존 굴착, 재질 경도에 따라 실제 들어오는 양은 달라짐.
+- F7은 현재 남은 부피의 1%를 산 앞쪽 낮은 구역에 남김. 테스트 편의를 위해 이 프로토타입의 GameBalance.debugCheats는 기본 켜짐.
+- 큰 구형 굴착의 전체 수확량이 빈 자루 용량보다 클 때도 굴착을 거부함. 단단한 넓은 면에서 자루 업그레이드와 가장자리 굴착의 리듬을 확인.
+- 밀도 지형의 각 요소는 지지 여부와 무관하게 같은 좌표에 남음. 일반 플레이에서 독립된 고지대 덩어리를 손이 닿는 위치에서 처리할 수 있는지 확인.

@@ -12,8 +12,8 @@ namespace ProjectMountain
         private static readonly Vector2 TopRight = new(1, 1);
         private static readonly Color ButtonTint = new Color32(63, 86, 58, 255);
         private readonly ShopItem[] items = (ShopItem[])Enum.GetValues(typeof(ShopItem));
-        private readonly Button[] buyButtons = new Button[7];
-        private readonly TextMeshProUGUI[] buyLabels = new TextMeshProUGUI[7];
+        private Button[] buyButtons;
+        private TextMeshProUGUI[] buyLabels;
         private MountainInventory shopInventory;
         private RectTransform shopModal, signal;
         private RectTransform signalFill;
@@ -21,6 +21,8 @@ namespace ProjectMountain
         public void BuildShop(MountainInventory inventory, Action close)
         {
             shopInventory = inventory;
+            buyButtons = new Button[items.Length];
+            buyLabels = new TextMeshProUGUI[items.Length];
             shopModal = Modal("ShopWindow", "상점", new Vector2(510, 441), out var pane);
             for (int i = 0; i < items.Length; i++)
             {
@@ -65,7 +67,7 @@ namespace ProjectMountain
             shade.GetComponent<Image>().raycastTarget = true;
             pane = Block("Panel", shade, Center, Vector2.zero, size, Panel);
             Text("Heading", pane, TopLeft, new Vector2(21, -15), new Vector2(size.x - 42, 38), 27, Paper,
-                TextAlignmentOptions.MidlineLeft).text = title;
+                TextAlignmentOptions.MidlineLeft).SetText(title);
             shade.gameObject.SetActive(false);
             return shade;
         }

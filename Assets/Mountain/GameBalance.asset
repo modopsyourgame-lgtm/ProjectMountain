@@ -63,7 +63,8 @@ MonoBehaviour:
   skyTint:
     serializedVersion: 2
     rgba: 4292595378
-  spawnPosition: {x: 0, y: 0.1, z: -44}
+  spawnPosition: {x: 0, y: 0.1, z: -49}
+  spawnYaw: -8
   salePosition: {x: -3, y: 0.5, z: -43}
   saleSize: {x: 2, y: 1, z: 2}
   saleTint:
@@ -120,6 +121,7 @@ MonoBehaviour:
   treeSpacing: 3
   oldGrowthMinHeight: 0.5
   trunkHeightRatio: 0.55
+  trunkEmbedDepth: 0.22
   crownHeightRatio: 0.66
   crownWidthRatio: 0.56
   stumpRadius: 0.5
@@ -190,6 +192,11 @@ MonoBehaviour:
   relicEmission: 0.18
   relicNoticeSeconds: 3
   relicPlacementAttempts: 25000
+  endingVolume: 1
+  debugCheats: 1
+  debugMoney: 10000
+  debugRemainingFraction: 0.01
+  debugPatchDepth: 0.8
   tools:
   - label: "\uBAA8\uC885\uC0BD"
     radius: 0.6

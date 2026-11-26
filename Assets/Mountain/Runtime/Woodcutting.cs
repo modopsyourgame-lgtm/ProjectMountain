@@ -94,8 +94,8 @@ namespace ProjectMountain
             obj.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
             float trunkHeight = definition.height * balance.trunkHeightRatio;
             var trunk = WorldMeshes.Primitive("Trunk", PrimitiveType.Cylinder, obj.transform, wood, false);
-            trunk.transform.localPosition = Vector3.up * (trunkHeight * .5f);
-            trunk.transform.localScale = new Vector3(definition.trunkDiameter, trunkHeight * .5f, definition.trunkDiameter);
+            trunk.transform.localPosition = Vector3.up * ((trunkHeight - balance.trunkEmbedDepth) * .5f);
+            trunk.transform.localScale = new Vector3(definition.trunkDiameter, (trunkHeight + balance.trunkEmbedDepth) * .5f, definition.trunkDiameter);
             var collider = obj.AddComponent<CapsuleCollider>();
             collider.height = trunkHeight;
             collider.center = Vector3.up * (trunkHeight * .5f);
@@ -208,7 +208,9 @@ namespace ProjectMountain
             {
                 var obj = WorldMeshes.Primitive("Log", PrimitiveType.Cylinder, parent, wood);
                 obj.transform.localScale = new Vector3(balance.logDiameter, balance.logLength * .5f, balance.logDiameter);
-                obj.transform.position = tree.Transform.position + line * ((index + 1) * balance.logSpacing) + Vector3.up * balance.logDiameter;
+                float spread = (index - (count - 1) * .5f) * balance.logSpacing;
+                obj.transform.position = tree.Transform.position + line * (balance.logLength * .5f + balance.stumpRadius)
+                    + tree.fallAxis * spread + Vector3.up * balance.logDiameter;
                 obj.transform.rotation = Quaternion.FromToRotation(Vector3.up, line);
                 var log = new Log { Kind = tree.Kind, Collider = obj.GetComponent<Collider>() };
                 logs.Add(log.Collider, log);
@@ -235,6 +237,17 @@ namespace ProjectMountain
                 if (tangent.sqrMagnitude > .01f)
                     log.Collider.transform.rotation = Quaternion.FromToRotation(Vector3.up, tangent.normalized);
             }
+        }
+
+        internal void RemoveAllTrees()
+        {
+            foreach (var pair in trees)
+            {
+                pair.Key.enabled = false;
+                Object.Destroy(pair.Value.Transform.gameObject);
+            }
+            trees.Clear();
+            StandingCount = 0;
         }
 
         public void Dispose()

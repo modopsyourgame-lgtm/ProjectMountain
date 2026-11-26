@@ -54,7 +54,7 @@ namespace ProjectMountain
             for (int x = 0; x < size.x; x++)
             {
                 var chunk = new Vector3Int(x, y, z);
-                if (HasNearbyDensity(chunk)) Rebuild(chunk);
+                Rebuild(chunk);
             }
         }
 
@@ -96,6 +96,12 @@ namespace ProjectMountain
             return support.collider != null;
         }
 
+        public void KeepDebugPatch(float fraction)
+        {
+            Field.KeepDebugPatch(fraction);
+            RefreshDirty();
+        }
+
         public int MeshCount => chunks.Count;
         public int Revision { get; private set; }
 
@@ -117,6 +123,15 @@ namespace ProjectMountain
 
         private void Rebuild(Vector3Int key)
         {
+            if (!HasNearbyDensity(key))
+            {
+                if (!chunks.TryGetValue(key, out Chunk empty)) return;
+                empty.collider.sharedMesh = null;
+                empty.renderer.enabled = false;
+                empty.mesh.Clear();
+                empty.kinds.Clear();
+                return;
+            }
             if (!chunks.TryGetValue(key, out Chunk chunk))
             {
                 var mesh = new Mesh { name = $"Mountain {key}" };

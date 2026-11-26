@@ -141,8 +141,8 @@ namespace ProjectMountain
             float radial = new Vector2(x, z).magnitude / balance.radius;
             if (radial >= 1) return 0;
             float seed = (balance.mountainSeed % 997) * .37f;
-            float n = Mathf.PerlinNoise(x * balance.mountainNoiseFrequency + seed,
-                z * balance.mountainNoiseFrequency + seed) * 2 - 1;
+            float n = Mathf.Clamp01(Mathf.PerlinNoise(x * balance.mountainNoiseFrequency + seed,
+                z * balance.mountainNoiseFrequency + seed)) * 2 - 1;
             return Mathf.Max(0, balance.height * (1 - radial +
                 n * balance.noiseAmplitude * Mathf.Min(1, (1 - radial) * 4)));
         }
@@ -241,6 +241,51 @@ namespace ProjectMountain
             }
             foreach (Edit edit in edits) Apply(edit);
             return DigResult.Removed;
+        }
+
+        internal void KeepDebugPatch(float fraction)
+        {
+            int budget = (int)Math.Round(remaining.Total * fraction / UnitVolume);
+            var active = new List<(Vector3Int cell, float score)>();
+            var anchor = new Vector3(0, 0, -balance.radius * balance.debugPatchDepth);
+            for (int z = 0; z < Size.z; z++)
+            for (int y = 0; y < Size.y; y++)
+            for (int x = 0; x < Size.x; x++)
+            {
+                var cell = new Vector3Int(x, y, z);
+                if (cells[Index(cell)].solid == 0) continue;
+                Vector3 delta = Origin + (Vector3)cell + Vector3.one * .5f - anchor;
+                delta.y *= 2;
+                active.Add((cell, delta.sqrMagnitude));
+            }
+
+            active.Sort((a, b) =>
+            {
+                int order = a.score.CompareTo(b.score);
+                return order != 0 ? order : Index(a.cell).CompareTo(Index(b.cell));
+            });
+
+            foreach (var part in active)
+            {
+                Cell cell = cells[Index(part.cell)];
+                int units = Units(cell.solid, cell.half);
+                if (units <= budget)
+                {
+                    budget -= units;
+                    continue;
+                }
+
+                int solid = 0, half = 0;
+                for (int bits = cell.solid; bits != 0 && budget > 0; bits &= bits - 1)
+                {
+                    int bit = bits & -bits;
+                    int count = Math.Min(budget, (cell.half & bit) != 0 ? 1 : 2);
+                    solid |= bit;
+                    if (count == 1) half |= bit;
+                    budget -= count;
+                }
+                Apply(new Edit(part.cell, (byte)solid, (byte)half));
+            }
         }
 
         private void Apply(Edit edit)

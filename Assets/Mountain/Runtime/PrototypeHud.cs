@@ -35,6 +35,7 @@ namespace ProjectMountain
             Vector2 topLeft = new(0, 1);
             RectTransform card = Block("MountainProgress", root, topLeft, new Vector2(26, -25), new Vector2(241, 239), Panel);
             progress = Text("RemainingMountain", card, topLeft, new Vector2(16, -12), new Vector2(209, 27), 19, Paper);
+            progress.fontStyle = FontStyles.Bold;
             mountainFill = Bar("Mountain", card, topLeft, new Vector2(16, -46), MeterWidth, Sage);
             treeCount = Text("RemainingTrees", card, topLeft, new Vector2(16, -61), new Vector2(209, 23), 15, Muted);
             bag = Text("Bag", card, topLeft, new Vector2(16, -96), new Vector2(209, 23), 16, Paper);
@@ -44,6 +45,8 @@ namespace ProjectMountain
             Vector2 topRight = new(1, 1);
             RectTransform balanceCard = Block("Wallet", root, topRight, new Vector2(-26, -25), new Vector2(166, 51), Panel);
             wallet = Text("Money", balanceCard, topRight, new Vector2(-15, -12), new Vector2(136, 27), 19, Gold, TextAlignmentOptions.Right);
+
+            wallet.fontStyle = FontStyles.Bold;
 
             Vector2 bottom = new(.5f, 0);
             RectTransform toolCard = Block("Tool", root, bottom, new Vector2(0, 25), new Vector2(260, 47), Panel);
@@ -58,6 +61,8 @@ namespace ProjectMountain
             Block("Horizontal", crosshair, center, Vector2.zero, new Vector2(15, 2), Paper);
             prompt = Text("Prompt", root, center, new Vector2(0, -37), new Vector2(395, 27), 17, Paper, TextAlignmentOptions.Center);
             feedback = Text("Feedback", root, center, new Vector2(0, -70), new Vector2(480, 31), 16, Gold, TextAlignmentOptions.Center);
+            prompt.fontStyle = FontStyles.Bold;
+            feedback.fontStyle = FontStyles.Bold;
             prompt.gameObject.AddComponent<Outline>().effectColor = Panel;
             feedback.gameObject.AddComponent<Outline>().effectColor = Panel;
             obj.SetActive(true);
@@ -72,7 +77,7 @@ namespace ProjectMountain
             bag.SetText($"자루   {inventory.Used:0.0} / {inventory.Capacity:0.0}m³");
             bagFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, MeterWidth * (float)(inventory.Used / inventory.Capacity));
             var ground = inventory.Ground;
-            contents.SetText($"흙  {ground.Soil:0.0}    자갈  {ground.Gravel:0.0}\n바위  {ground.Rock:0.0}    화강암  {ground.Granite:0.0}\n통나무  {inventory.Logs(TreeKind.Pine)} / {inventory.Logs(TreeKind.Oak)} / {inventory.Logs(TreeKind.OldGrowth)}");
+            contents.SetText($"흙  {ground.Soil:0.0}    자갈  {ground.Gravel:0.0}\n바위  {ground.Rock:0.0}    화강암  {ground.Granite:0.0}\n소나무 {inventory.Logs(TreeKind.Pine)}   참나무 {inventory.Logs(TreeKind.Oak)}   고목 {inventory.Logs(TreeKind.OldGrowth)}");
             tool.SetText($"[{(int)inventory.Selected + 1}]  {balance.tools[(int)inventory.Selected].label}");
         }
 

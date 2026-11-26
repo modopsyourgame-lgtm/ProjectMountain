@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace ProjectMountain
 {
-    public sealed class RelicSignal
+    public static class RelicSignal
     {
         public static float? Strength(float distance, float range) =>
             range > 0 && distance <= range ? 1 - Mathf.Clamp01(distance / range) : null;
@@ -35,6 +35,7 @@ namespace ProjectMountain
         private readonly Color oreTint = new Color32(253, 218, 157, 255);
         private readonly Color woodTint = new Color32(194, 237, 152, 255);
         private bool soilActive;
+        private TextMeshProUGUI[] debugRelicMarkers;
         private int revision = -1;
         private float lastBeep = float.NegativeInfinity;
 
@@ -145,6 +146,34 @@ namespace ProjectMountain
             var rect = label.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(p.x, p.y);
             rect.anchoredPosition = Vector2.zero;
+        }
+
+        public void ToggleRelicMarkers(IReadOnlyList<RelicWorld.Relic> relics)
+        {
+            if (debugRelicMarkers != null)
+            {
+                foreach (var marker in debugRelicMarkers)
+                {
+                    marker.gameObject.SetActive(false);
+                    Object.Destroy(marker.gameObject);
+                }
+                debugRelicMarkers = null;
+                return;
+            }
+
+            debugRelicMarkers = new TextMeshProUGUI[relics.Count];
+            for (int i = 0; i < relics.Count; i++)
+            {
+                var definition = balance.relics[(int)relics[i].Kind];
+                debugRelicMarkers[i] = hud.CreateMarker("DebugRelicMarker", definition.label, balance.rarityTints[(int)definition.rarity]);
+            }
+            UpdateRelicMarkers(relics);
+        }
+
+        public void UpdateRelicMarkers(IReadOnlyList<RelicWorld.Relic> relics)
+        {
+            if (debugRelicMarkers == null) return;
+            for (int i = 0; i < debugRelicMarkers.Length; i++) Place(debugRelicMarkers[i], relics[i].Position);
         }
 
         public void Dispose() => Object.Destroy(beep);

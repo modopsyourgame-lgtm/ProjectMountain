@@ -67,6 +67,9 @@ namespace ProjectMountain
             return true;
         }
 
+        internal void GiveDebugMoney() => Money += balance.debugMoney;
+        internal void GrantDebugItems() => Array.Fill(bought, true);
+
         public bool Select(ToolKind tool)
         {
             if (!Owns(tool)) return false;

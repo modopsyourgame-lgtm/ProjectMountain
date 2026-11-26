@@ -3,9 +3,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 namespace ProjectMountain
 {
+    public enum DebugCheat { Money, AllItems, ClearMountain, RelicPositions }
     [DefaultExecutionOrder(10)]
     public sealed class MountainGame : MonoBehaviour
     {
@@ -23,7 +25,9 @@ namespace ProjectMountain
         private Prospecting prospecting;
         private float nextAction, noticeUntil, relicNoticeUntil;
         private string notice, relicNotice;
-        private bool hasFocus;
+        private bool hasFocus, restarting;
+        private double startedAt;
+        public bool Ended { get; private set; }
 
         public MountainInventory Inventory { get; private set; }
         public GameBalance Balance => terrain.Balance;
@@ -35,7 +39,7 @@ namespace ProjectMountain
             Inventory = new MountainInventory(Balance);
             var player = new GameObject("Player");
             player.transform.SetParent(transform, false);
-            player.transform.position = Balance.spawnPosition;
+            player.transform.SetPositionAndRotation(Balance.spawnPosition, Quaternion.Euler(0, Balance.spawnYaw, 0));
             motor = player.AddComponent<FirstPersonMotor>();
             motor.Initialize(terrain.View, Balance);
             var bin = WorldMeshes.Primitive("Sale", PrimitiveType.Cube, transform, saleMaterial);
@@ -55,14 +59,19 @@ namespace ProjectMountain
             hud.BuildCodex(Balance, ToggleCodex);
             Relics = new RelicWorld(transform, terrain, propShader, System.Guid.NewGuid().GetHashCode());
             prospecting = new Prospecting(gameObject, terrain, Forest, hud);
+            hud.BuildEnding(Restart);
+            startedAt = Time.unscaledTimeAsDouble;
             RefreshHud();
             SetCursor(true);
         }
 
         private void Update()
         {
+            if (Ended) return;
             Forest.Tick(Time.deltaTime);
+            if (CheckEnding()) return;
             Keyboard keys = Keyboard.current;
+            ReadCheats(keys);
             Mouse mouse = Mouse.current;
             if (codexOpen)
             {
@@ -72,6 +81,7 @@ namespace ProjectMountain
             if (shopOpen)
             {
                 if (keys?.escapeKey.wasPressedThisFrame == true) CloseShop();
+                RefreshHud();
                 return;
             }
 
@@ -94,6 +104,7 @@ namespace ProjectMountain
             if (keys?.tKey.wasPressedThisFrame == true && Inventory.Owns(ShopItem.SoilDetector)) prospecting.ToggleSoil();
             motor.Tick(keys, mouse, Inventory.Modifiers.Speed);
             prospecting.Update(Inventory.Owns(ShopItem.RelicDetector), Relics.NearestDistance(terrain.View.transform.position));
+            prospecting.UpdateRelicMarkers(Relics.Relics);
 
             string prompt = "";
             Camera camera = terrain.View;
@@ -175,6 +186,62 @@ namespace ProjectMountain
             if (!terrain.Field.CanDig(kind, tool)) return DigResult.ToolRequired;
             float radius = Inventory.Modifiers.DigRadius(Balance.tools[(int)tool].radius);
             return Inventory.Dig(terrain, hit.point, radius, out removed);
+        }
+
+        private bool CheckEnding()
+        {
+            if (terrain.Field.Remaining.Total >= Balance.endingVolume || Forest.TreeCount > 0 || Forest.LogCount > 0) return false;
+            Ended = true;
+            hud.ShowShop(false);
+            hud.ShowCodex(false, Inventory.Modifiers);
+            SetCursor(false);
+            hud.ShowEnding(Time.unscaledTimeAsDouble - startedAt, Inventory.Modifiers.FoundCount,
+                Balance.relics.Length, Inventory.Earned);
+            return true;
+        }
+
+        public void Restart()
+        {
+            if (!Ended || restarting) return;
+            restarting = true;
+            SceneManager.LoadSceneAsync(gameObject.scene.buildIndex);
+        }
+
+        private void ReadCheats(Keyboard keys)
+        {
+            if (!Balance.debugCheats || keys == null) return;
+            if (keys.f5Key.wasPressedThisFrame) UseCheat(DebugCheat.Money);
+            if (keys.f6Key.wasPressedThisFrame) UseCheat(DebugCheat.AllItems);
+            if (keys.f7Key.wasPressedThisFrame) UseCheat(DebugCheat.ClearMountain);
+            if (keys.f8Key.wasPressedThisFrame) UseCheat(DebugCheat.RelicPositions);
+        }
+
+        public bool UseCheat(DebugCheat cheat)
+        {
+            if (!Balance.debugCheats || Ended) return false;
+            switch (cheat)
+            {
+                case DebugCheat.Money:
+                    Inventory.GiveDebugMoney();
+                    Notify($"+{Balance.debugMoney:N0}");
+                    break;
+                case DebugCheat.AllItems:
+                    Inventory.GrantDebugItems();
+                    Notify("모든 도구·자루·탐지기 지급");
+                    break;
+                case DebugCheat.ClearMountain:
+                    Forest.RemoveAllTrees();
+                    terrain.KeepDebugPatch(Balance.debugRemainingFraction);
+                    Relics.RefreshExposure();
+                    break;
+                case DebugCheat.RelicPositions:
+                    prospecting.ToggleRelicMarkers(Relics.Relics);
+                    break;
+                default:
+                    return false;
+            }
+            RefreshHud();
+            return true;
         }
 
         private void OpenShop()
